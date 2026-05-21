@@ -1,700 +1,1667 @@
-<!DOCTYPE html>
+<!DOCTYPE html
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ŞAM HEALTH - Meta Business Suite Kurumsal Performans Raporu</title>
-    <!-- React, ReactDOM ve Babel CDN Bağlantıları -->
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <style>
-        body { margin: 0; padding: 0; background-color: #F4F6F8; font-family: system-ui, -apple-system, sans-serif; color: #0D0D0D; }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ŞAM HEALTH - Meta Business Suite Kurumsal Performans Raporu & Yayın Planı</title>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #F4F6F8;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #0D0D0D;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 99px;
+}
+</style>
 </head>
+
 <body>
 
-    <div id="root"></div>
+<div id="root"></div>
 
-    <script type="text/babel">
-        const { useState, useEffect, useRef } = React;
+<script type="text/babel">
 
-        const COLORS = {
-            red: "#C0111F",
-            redLight: "#E8192C",
-            redDark: "#8B0D16",
-            white: "#FFFFFF",
-            gray100: "#F2F2F2",
-            gray200: "#E5E5E5",
-            gray400: "#9CA3AF",
-            gray600: "#4B5563",
-            dark: "#0D0D0D",
-            bluePlatform: "#1877F2",
-            instaPlatform: "#E1306C",
-            green: "#16a34a",
-            greenLight: "#dcfce7"
-        };
+const { useState, useEffect, useRef } = React;
 
-        // --- ANIMATION HOOKS ---
-        const useCountUp = (target, duration = 2000, start = false) => {
-            const [count, setCount] = useState(0);
-            useEffect(() => {
-                if (!start) return;
-                let startTime = null;
-                const animate = (timestamp) => {
-                    if (!startTime) startTime = timestamp;
-                    const progress = Math.min((timestamp - startTime) / duration, 1);
-                    const eased = 1 - Math.pow(1 - progress, 3);
-                    setCount(Math.floor(eased * target));
-                    if (progress < 1) requestAnimationFrame(animate);
-                };
-                requestAnimationFrame(animate);
-            }, [target, duration, start]);
-            return count;
-        };
+const COLORS = {
+  red: "#C0111F",
+  redLight: "#E8192C",
+  redDark: "#8B0D16",
+  white: "#FFFFFF",
+  gray100: "#F2F2F2",
+  gray200: "#E5E5E5",
+  gray400: "#9CA3AF",
+  gray600: "#4B5563",
+  dark: "#0D0D0D",
+  bluePlatform: "#1877F2",
+  instaPlatform: "#E1306C",
+  green: "#16a34a",
+  greenLight: "#dcfce7"
+};
 
-        const useInView = (threshold = 0.01) => {
-            const ref = useRef(null);
-            const [inView, setInView] = useState(false);
-            useEffect(() => {
-                const observer = new IntersectionObserver(
-                    ([entry]) => { if (entry.isIntersecting) setInView(true); },
-                    { threshold }
-                );
-                if (ref.current) observer.observe(ref.current);
-                return () => observer.disconnect();
-            }, [threshold]);
-            return [ref, inView];
-        };
+// ---------------- ANIMATION HOOKS ----------------
 
-        // --- COMPONENTS ---
-        const GlassCard = ({ children, style = {} }) => (
+const useCountUp = (target, duration = 2000, start = false) => {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!start) return;
+
+    let startTime = null;
+
+    const animate = (timestamp) => {
+      if (!startTime) startTime = timestamp;
+
+      const progress = Math.min((timestamp - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      setCount(Math.floor(eased * target));
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      }
+    };
+
+    requestAnimationFrame(animate);
+
+  }, [target, duration, start]);
+  return count;
+};
+
+const useInView = (threshold = 0.01) => {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+        }
+      },
+      { threshold }
+    );
+
+    if (ref.current) observer.observe(ref.current);
+
+    return () => observer.disconnect();
+
+  }, [threshold]);
+  return [ref, inView];
+};
+
+// ---------------- COMPONENTS ----------------
+
+const GlassCard = ({ children, style = {} }) => (
+  <div style={{
+    background: "rgba(255,255,255,0.9)",
+    backdropFilter: "blur(20px)",
+    borderRadius: "22px",
+    border: "1px solid rgba(0,0,0,0.05)",
+    boxShadow: "0 10px 40px rgba(0,0,0,0.03)",
+    padding: "24px",
+    ...style
+  }}>
+    {children}
+  </div>
+);
+
+const ProgressBar = ({
+  percent,
+  label,
+  value,
+  animated,
+  color = COLORS.red
+}) => (
+  <div style={{ marginBottom: "14px" }}>
+    <div style={{
+      display: "flex",
+      justifyContent: "space-between",
+      marginBottom: "6px"
+    }}>
+      <span style={{
+        fontSize: "13px",
+        color: COLORS.gray600,
+        fontWeight: 600
+      }}>
+        {label}
+      </span>
+      <span style={{
+        fontSize: "13px",
+        color: color,
+        fontWeight: 800
+      }}>
+        {value}
+      </span>
+    </div>
+    <div style={{
+      height: "7px",
+      background: COLORS.gray100,
+      borderRadius: "99px",
+      overflow: "hidden"
+    }}>
+      <div style={{
+        height: "100%",
+        width: animated ? `${percent}%` : "0%",
+        background: color,
+        borderRadius: "99px",
+        transition: "width 1.4s cubic-bezier(0.4,0,0.2,1)"
+      }} />
+    </div>
+  </div>
+);
+
+const StatCard = ({
+  icon,
+  label,
+  value,
+  growth,
+  suffix = "",
+  start,
+  platform
+}) => {
+  const numericVal = parseFloat(
+    value.toString().replace(/[^0-9.]/g, "")
+  );
+
+  const isDecimal = value.toString().includes(".");
+  const count = useCountUp(
+    isDecimal ? numericVal * 10 : numericVal,
+    2000,
+    start
+  );
+
+  const display = isDecimal
+    ? (count / 10).toFixed(1)
+    : count.toLocaleString();
+
+  return (
+    <GlassCard style={{ position: "relative" }}>
+      <div style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "flex-start"
+      }}>
+        <div>
+          <div style={{
+            fontSize: "11px",
+            fontWeight: 800,
+            color: COLORS.gray400,
+            textTransform: "uppercase",
+            marginBottom: "6px"
+          }}>
+            {label}
+          </div>
+          <div style={{
+            fontSize: "30px",
+            fontWeight: 900,
+            color: COLORS.dark
+          }}>
+            {display}{suffix}
+          </div>
+          {growth && (
             <div style={{
-                background: "rgba(255, 255, 255, 0.9)",
-                backdropFilter: "blur(20px)",
-                borderRadius: "20px",
-                border: "1px solid rgba(0, 0, 0, 0.05)",
-                boxShadow: "0 8px 32px rgba(0,0,0,0.02)",
-                padding: "24px",
-                ...style
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              marginTop: "8px",
+              padding: "4px 10px",
+              background: COLORS.greenLight,
+              borderRadius: "99px",
+              fontSize: "11px",
+              fontWeight: 800,
+              color: COLORS.green
             }}>
-                {children}
+              ↑ {growth}
             </div>
-        );
+          )}
+        </div>
+        <div style={{
+          width: "44px",
+          height: "44px",
+          borderRadius: "14px",
+          background: `linear-gradient(135deg, ${COLORS.red}, ${COLORS.redDark})`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "#fff",
+          fontSize: "20px"
+        }}>
+          {icon}
+        </div>
+      </div>
+      {platform && (
+        <div style={{
+          marginTop: "14px",
+          paddingTop: "10px",
+          borderTop: `1px solid ${COLORS.gray100}`,
+          fontSize: "11px",
+          color: COLORS.gray400,
+          fontWeight: 700
+        }}>
+          {platform}
+        </div>
+      )}
+    </GlassCard>
+  );
+};
 
-        const ProgressBar = ({ percent, label, value, animated, color = COLORS.red }) => (
-            <div style={{ marginBottom: "14px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-                    <span style={{ fontSize: "13px", color: COLORS.gray600, fontWeight: 500 }}>{label}</span>
-                    <span style={{ fontSize: "13px", color: color, fontWeight: 700 }}>{value}</span>
-                </div>
-                <div style={{ height: "6px", background: COLORS.gray100, borderRadius: "99px", overflow: "hidden" }}>
-                    <div style={{
-                        height: "100%",
-                        width: animated ? `${percent}%` : "0%",
-                        background: color,
-                        borderRadius: "99px",
-                        transition: "width 1.5s cubic-bezier(0.4, 0, 0.2, 1) 0.1s",
-                    }} />
-                </div>
-            </div>
-        );
+const DonutChart = ({ percent, size = 90, label, color = COLORS.red }) => {
+  const r = (size / 2) - 6;
+  const circ = 2 * Math.PI * r;
+  const dash = (percent / 100) * circ;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
+      <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={COLORS.gray100} strokeWidth="5" />
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth="5" strokeDasharray={`${dash} ${circ}`} strokeLinecap="round" style={{ transition: "stroke-dasharray 1.5s ease" }} />
+        <text x={size/2} y={size/2} textAnchor="middle" dominantBaseline="central" style={{ transform: "rotate(90deg)", transformOrigin: `${size/2}px ${size/2}px` }} fill={COLORS.dark} fontSize="13" fontWeight="800">
+          %{percent}
+        </text>
+      </svg>
+      <span style={{ fontSize: "11px", color: COLORS.gray600, fontWeight: 600, textAlign: "center" }}>{label}</span>
+    </div>
+  );
+};
 
-        const StatCard = ({ icon, label, value, growth, suffix = "", start, platform }) => {
-            const numericVal = parseFloat(value.toString().replace(/[^0-9.]/g, ""));
-            const isDecimal = value.toString().includes(".");
-            const count = useCountUp(isDecimal ? numericVal * 10 : numericVal, 2000, start);
-            const display = isDecimal ? (count / 10).toFixed(1) : count.toLocaleString();
+const ContentCard = ({ emoji, title, views, engagement, reach, duration }) => (
+  <GlassCard>
+    <div style={{ width: "100%", height: "80px", borderRadius: "10px", background: `${COLORS.red}10`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "32px", marginBottom: "12px" }}>{emoji}</div>
+    <div style={{ fontSize: "13px", fontWeight: 700, color: COLORS.dark, marginBottom: "12px", height: "36px", overflow: "hidden" }}>{title}</div>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "10px" }}>
+      <div style={{ padding: "6px", background: "#fcfcfc", borderRadius: "8px", textAlign: "center", border: "1px solid #f0f0f0" }}>
+        <div style={{ fontSize: "12px", fontWeight: 800, color: COLORS.red }}>{views}</div>
+        <div style={{ fontSize: "9px", color: COLORS.gray400 }}>İzlenme</div>
+      </div>
+      <div style={{ padding: "6px", background: "#fcfcfc", borderRadius: "8px", textAlign: "center", border: "1px solid #f0f0f0" }}>
+        <div style={{ fontSize: "12px", fontWeight: 800, color: COLORS.red }}>{engagement}</div>
+        <div style={{ fontSize: "9px", color: COLORS.gray400 }}>Etkileşim</div>
+      </div>
+    </div>
+    <div style={{ fontSize: "11px", color: COLORS.gray600, display: "flex", justifyContent: "space-between", borderTop: `1px solid ${COLORS.gray100}`, paddingTop: "8px" }}>
+      <span>Erişim: <b>{reach}</b></span>
+      <span>Süre: <b>{duration}</b></span>
+    </div>
+  </GlassCard>
+);
 
-            return (
-                <GlassCard style={{ position: "relative" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                        <div>
-                            <div style={{ fontSize: "11px", fontWeight: 700, color: COLORS.gray400, textTransform: "uppercase", marginBottom: "4px" }}>{label}</div>
-                            <div style={{ fontSize: "28px", fontWeight: 800, color: COLORS.dark }}>{display}{suffix}</div>
-                            {growth && (
-                                <div style={{ display: "inline-flex", alignItems: "center", gap: "4px", marginTop: "6px", padding: "2px 8px", background: COLORS.greenLight, borderRadius: "99px", fontSize: "11px", fontWeight: 700, color: COLORS.green }}>
-                                    ↑ {growth}
-                                </div>
-                            )}
-                        </div>
-                        <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: `linear-gradient(135deg, ${COLORS.red}, ${COLORS.redDark})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "18px", color: "#fff" }}>{icon}</div>
-                    </div>
-                    {platform && (
-                        <div style={{ marginTop: "12px", paddingTop: "8px", borderTop: `1px solid ${COLORS.gray100}`, fontSize: "11px", color: COLORS.gray400, fontWeight: 600 }}>{platform}</div>
-                    )}
-                </GlassCard>
-            );
-        };
-
-        const DonutChart = ({ percent, size = 90, label, color = COLORS.red }) => {
-            const r = (size / 2) - 6;
-            const circ = 2 * Math.PI * r;
-            const dash = (percent / 100) * circ;
-            return (
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-                    <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
-                        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={COLORS.gray100} strokeWidth="5" />
-                        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth="5" strokeDasharray={`${dash} ${circ}`} strokeLinecap="round" style={{ transition: "stroke-dasharray 1.5s ease" }} />
-                        <text x={size/2} y={size/2} textAnchor="middle" dominantBaseline="central" style={{ transform: "rotate(90deg)", transformOrigin: `${size/2}px ${size/2}px` }} fill={COLORS.dark} fontSize="13" fontWeight="800">
-                            %{percent}
-                        </text>
-                    </svg>
-                    <span style={{ fontSize: "11px", color: COLORS.gray600, fontWeight: 600, textAlign: "center" }}>{label}</span>
-                </div>
-            );
-        };
-
-        const ContentCard = ({ emoji, title, views, engagement, reach, duration }) => (
-            <GlassCard>
-                <div style={{ width: "100%", height: "80px", borderRadius: "10px", background: `${COLORS.red}10`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "32px", marginBottom: "12px" }}>{emoji}</div>
-                <div style={{ fontSize: "13px", fontWeight: 700, color: COLORS.dark, marginBottom: "12px", height: "36px", overflow: "hidden" }}>{title}</div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "10px" }}>
-                    <div style={{ padding: "6px", background: "#fcfcfc", borderRadius: "8px", textAlign: "center", border: "1px solid #f0f0f0" }}>
-                        <div style={{ fontSize: "12px", fontWeight: 800, color: COLORS.red }}>{views}</div>
-                        <div style={{ fontSize: "9px", color: COLORS.gray400 }}>İzlenme</div>
-                    </div>
-                    <div style={{ padding: "6px", background: "#fcfcfc", borderRadius: "8px", textAlign: "center", border: "1px solid #f0f0f0" }}>
-                        <div style={{ fontSize: "12px", fontWeight: 800, color: COLORS.red }}>{engagement}</div>
-                        <div style={{ fontSize: "9px", color: COLORS.gray400 }}>Etkileşim</div>
-                    </div>
-                </div>
-                <div style={{ fontSize: "11px", color: COLORS.gray600, display: "flex", justifyContent: "space-between", borderTop: `1px solid ${COLORS.gray100}`, paddingTop: "8px" }}>
-                    <span>Erişim: <b>{reach}</b></span>
-                    <span>Süre: <b>{duration}</b></span>
-                </div>
-            </GlassCard>
-        );
-
-        // --- MAIN APP ---
-        function App() {
-            const [viewRef, viewInView] = useInView(0.01);
-
-            return (
-                <div style={{ padding: "40px 24px", maxWidth: "1300px", margin: "0 auto" }}>
-                    
-{/* MASTER CURSOR / HEADER */}
-<header style={{ textAlign: "center", marginBottom: "50px" }}>
-
-    <img
-        src="https://i.ibb.co/1tp7B0k1/571214986-122150781572688161-4923736819278000461-n-1.jpg"
-        alt="ŞAM HEALTH Logo"
+const AccordionItem = ({ item, index }) => {
+  const [open, setOpen] = useState(index === 0);
+  return (
+    <div style={{
+      marginBottom: "16px",
+      borderRadius: "22px",
+      overflow: "hidden",
+      background: "#fff",
+      border: `1px solid ${item.color}20`,
+      boxShadow: "0 10px 30px rgba(0,0,0,0.03)"
+    }}>
+      {/* HEADER */}
+      <div
+        onClick={() => setOpen(!open)}
         style={{
+          cursor: "pointer",
+          padding: "20px 22px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          background: `linear-gradient(135deg, ${item.color}15, #fff)`
+        }}
+      >
+        <div style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "14px"
+        }}>
+          <div style={{
+            width: "54px",
+            height: "54px",
+            borderRadius: "18px",
+            background: item.color,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#fff",
+            fontSize: "24px",
+            boxShadow: `0 10px 20px ${item.color}40`
+          }}>
+            {item.icon}
+          </div>
+          <div>
+            <div style={{
+              fontSize: "17px",
+              fontWeight: 900,
+              color: COLORS.dark
+            }}>
+              {item.day}
+            </div>
+            <div style={{
+              fontSize: "13px",
+              color: COLORS.gray600,
+              marginTop: "2px"
+            }}>
+              {item.title}
+            </div>
+          </div>
+        </div>
+        <div style={{
+          width: "38px",
+          height: "38px",
+          borderRadius: "12px",
+          background: `${item.color}15`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: item.color,
+          fontWeight: 900,
+          fontSize: "18px",
+          transform: open ? "rotate(180deg)" : "rotate(0deg)",
+          transition: "0.4s"
+        }}>
+          ⌄
+        </div>
+      </div>
+
+      {/* CONTENT */}
+      <div style={{
+        maxHeight: open ? "500px" : "0px",
+        overflow: "hidden",
+        transition: "all 0.6s cubic-bezier(0.4,0,0.2,1)",
+        background: "#fff"
+      }}>
+        <div style={{
+          padding: "20px 24px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "12px"
+        }}>
+          {item.content.map((point, i) => (
+            <div
+              key={i}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                padding: "12px 14px",
+                borderRadius: "14px",
+                background: "#fafafa",
+                border: "1px solid #f0f0f0",
+                opacity: open ? 1 : 0,
+                transform: open ? "translateY(0px)" : "translateY(10px)",
+                transition: `all 0.4s ease ${i * 0.08}s`
+              }}
+            >
+              <div style={{
+                width: "8px",
+                height: "8px",
+                borderRadius: "99px",
+                background: item.color
+              }} />
+              <span style={{
+                fontSize: "13px",
+                color: COLORS.gray600,
+                fontWeight: 600
+              }}>
+                {point}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ---------------- MAIN APP ----------------
+
+function App() {
+  const [viewRef, viewInView] = useInView(0.01);
+
+  const weeklyPlan = [
+    {
+      day: "Cumartesi",
+      color: COLORS.red,
+      icon: "🎥",
+      title: "Kurumsal Reel Günü",
+      content: [
+        "Hasta yolculuğu videosu",
+        "Instagram story anketi",
+        "En iyi paylaşım saati: 20:00"
+      ]
+    },
+    {
+      day: "Pazar",
+      color: COLORS.green,
+      icon: "❤️",
+      title: "İnsani Hikaye",
+      content: [
+        "Doktor mesajı",
+        "Duygusal topluluk içeriği",
+      ]
+    },
+    {
+      day: "Pazartesi",
+      color: COLORS.instaPlatform,
+      icon: "🩺",
+      title: "Tıbbi Eğitim İçeriği",
+      content: [
+        "30 saniyelik doktor videosu",
+        "Quiz & story etkileşimi",
+      ]
+    },
+    {
+      day: "Salı",
+      color: COLORS.bluePlatform,
+      icon: "👨‍⚕️",
+      title: "Kadro Tanıtımı",
+      content: [
+        "Ameliyathane sinematik görüntüleri",
+      ]
+    },
+    {
+      day: "Çarşamba",
+      color: "#7c3aed",
+      icon: "📊",
+      title: "Kurumsal İstatistikler",
+      content: [
+        "Laboratuvar analizleri",
+        "Infographic paylaşımı"
+      ]
+    },
+    {
+      day: "Perşembe",
+      color: "#ea580c",
+      icon: "🔥",
+      title: "Trend & Viral Reels",
+      content: [
+        "Trend ses kullanımı",
+        "15 saniyelik hızlı reels",
+        "Cinematic transition",
+      ]
+    },
+    {
+      day: "Cuma",
+      color: COLORS.dark,
+      icon: "🌙",
+      title: "Topluluk & Marka",
+      content: [
+        "Minimal tasarım paylaşımı",
+        "Haftalık özet",
+      ]
+    }
+  ];
+
+  return (
+    <div ref={viewRef} style={{ padding: "40px 24px", maxWidth: "1300px", margin: "0 auto" }}>
+
+      {/* MASTER HEADER */}
+      <header style={{ textAlign: "center", marginBottom: "50px" }}>
+        <img
+          src="https://i.ibb.co/1tp7B0k1/571214986-122150781572688161-4923736819278000461-n-1.jpg"
+          alt="ŞAM HEALTH Logo"
+          style={{
             width: "140px",
             marginBottom: "20px",
             objectFit: "contain",
             filter: "drop-shadow(0 10px 20px rgba(0,0,0,0.08))"
-        }}
-    />
+          }}
+        />
+        <span style={{ color: COLORS.red, fontWeight: 900, fontSize: "13px", letterSpacing: "0.2em", display: "block" }}>
+          ŞAM HEALTH MEDYA GRUBU
+        </span>
+        <h1 style={{ fontSize: "38px", fontWeight: 900, marginTop: "10px", color: COLORS.dark }}>
+          Bütünleşik Dijital Medya & Kitle Raporu
+        </h1>
+        <p style={{ color: COLORS.gray600, fontSize: "16px", maxWidth: "700px", margin: "10px auto 0 auto", lineHeight: 1.7 }}>
+          İmam Sadık Eğitim Hastanesi sosyal medya kanalları (Facebook & Instagram) içerik üretim hedefleri, kullanıcı demografisi ve coğrafi erişim analitik kokpiti.
+        </p>
+      </header>
 
-    <span
-        style={{
-            color: COLORS.red,
-            fontWeight: 800,
-            fontSize: "13px",
-            letterSpacing: "0.2em",
-            display: "block"
-        }}
-    >
-        ŞAM HEALTH MEDYA GRUBU
-    </span>
+      <div style={{ display: "flex", flexDirection: "column", gap: "40px" }}>
 
-    <h1
-        style={{
-            fontSize: "36px",
-            fontWeight: 900,
-            marginTop: "10px",
-            color: COLORS.dark
-        }}
-    >
-        Bütünleşik Dijital Medya & Kitle Raporu
-    </h1>
-
-    <p
-        style={{
-            color: COLORS.gray600,
-            fontSize: "16px",
-            maxWidth: "700px",
-            margin: "10px auto 0 auto",
-            lineHeight: 1.7
-        }}
-    >
-        İmam Sadık Eğitim Hastanesi sosyal medya kanalları
-        (Facebook & Instagram) içerik üretim hedefleri,
-        kullanıcı demografisi ve coğrafi erişim analitik kokpiti.
-    </p>
-
-</header>
-
-                    <div ref={viewRef} style={{ display: "flex", flexDirection: "column", gap: "40px" }}>
-                        
-                        {/* 1. KPI HEDEFLERİ VE HAFTALIK ÖZET (دمج التحديثات والمهام) */}
-                        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "20px" }}>
-                            <GlassCard style={{ borderTop: `4px solid ${COLORS.red}`, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                                <div>
-                                    <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>🎯 Instagram Genel Yayın Hedefi (KPI)</h3>
-                                    <p style={{ fontSize: "12px", color: COLORS.gray400, marginBottom: "16px" }}>İşletme İlerleme Kriteri</p>
-                                    <ProgressBar label="Tamamlanan Instagram Gönderisi" percent={(236 / 250) * 100} value="236 / 250 Gönderi" animated={viewInView} color={COLORS.instaPlatform} />
-                                </div>
-                                <div style={{ fontSize: "12px", color: COLORS.gray600, background: "#f8f9fa", padding: "10px", borderRadius: "10px", marginTop: "10px" }}>
-                                    📌 <b>Hedef Durumu:</b> Toplam 250 gönderilik ana planda son 14 içerik kalmıştır.
-                                </div>
-                            </GlassCard>
-
-                            <GlassCard style={{ borderTop: `4px solid ${COLORS.green}` }}>
-                                <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>📅 Son Dönem Haftalık Performans</h3>
-                                <p style={{ fontSize: "12px", color: COLORS.gray400, marginBottom: "16px" }}>Dönem: 10 Mayıs Pazar - 16 Mayıs Cumartesi</p>
-                                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", borderBottom: "1px dashed #eee", paddingBottom: "6px" }}>
-                                        <span>Haftalık Yayınlanan Gönderi:</span>
-                                        <b style={{ color: COLORS.instaPlatform }}>2 Yeni Video</b>
-                                    </div>
-                                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", borderBottom: "1px dashed #eee", paddingBottom: "6px" }}>
-                                        <span>Yeni Video İzlenme Hacmi:</span>
-                                        <b>24.6K Görüntülenme</b>
-                                    </div>
-                                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", borderBottom: "1px dashed #eee", paddingBottom: "6px" }}>
-                                        <span>Hikaye (Story) İzlenmeleri:</span>
-                                        <b style={{ color: COLORS.green }}>2.4K İzlenme</b>
-                                    </div>
-                                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}>
-                                        <span>Haftalık Hikaye Büyüme Oranı:</span>
-                                        <b style={{ color: COLORS.green }}>↑ %115.9 Artış</b>
-                                    </div>
-                                </div>
-                            </GlassCard>
-
-                            <GlassCard style={{ borderTop: `4px solid ${COLORS.dark}` }}>
-                                <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>📋 Görev Yönetimi Paneli</h3>
-                                <p style={{ fontSize: "12px", color: COLORS.gray400, marginBottom: "16px" }}>Meta Business Suite Planlayıcı</p>
-                                <ProgressBar label="Haftalık Planlanan Görevler" percent={0} value="0 / 7 Görev" animated={viewInView} color={COLORS.gray400} />
-                                <div style={{ fontSize: "11px", color: COLORS.gray600, marginTop: "14px" }}>
-                                    ⚠️ Önümüzdeki hafta içi aktif edilecek 7 yeni yayın görevi planlama aşamasındadır.
-                                </div>
-                            </GlassCard>
-                        </section>
-
-                        {/* 2. MAİN STATS DASHBOARD (العدادات الكبرى القديمة والجديدة) */}
-                        <section>
-                            <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>📊 Genel Sayfa ve Etkileşim Metrikleri (Kümülatif)</h2>
-                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: "16px" }}>
-                                <StatCard icon="📊" label="Facebook Video İzlenme" value="440.8" suffix="K" growth="%302.5" start={viewInView} platform="Meta Suite" />
-                                <StatCard icon="📈" label="Instagram Video İzlenme" value="287.3" suffix="K" growth="%139.6" start={viewInView} platform="Instagram Insights" />
-                                <StatCard icon="🎯" label="Toplam Dijital Erişim" value="206" suffix="K" growth="%243.3" start={viewInView} platform="Kitle Geneli" />
-                                <StatCard icon="⚡" label="Toplam Etkileşimler" value="8" suffix="K" growth="%211.6" start={viewInView} platform="Reaksiyon & Yorum" />
-                                <StatCard icon="👣" label="Facebook Ziyaretleri" value="5.6" suffix="K" growth="%152.4" start={viewInView} platform="Sayfa Girişleri" />
-                                <StatCard icon="👁️" label="Instagram Profil İnceleme" value="4.6" suffix="K" growth="%129.5" start={viewInView} platform="Profil Trafiği" />
-                            </div>
-                        </section>
-
-                        {/* 3. PLATFORM SEPARATION (فصل كامل وحقيقي بين إنستغرام وفيسبوك) */}
-                        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(500px, 1fr))", gap: "30px" }}>
-                            
-                            {/* INSTAGRAM SECTOR */}
-                            <div style={{ background: "#fff", borderRadius: "24px", padding: "24px", border: `1px solid ${COLORS.instaPlatform}20`, borderTop: `6px solid ${COLORS.instaPlatform}` }}>
-                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-                                    <h3 style={{ fontSize: "18px", fontWeight: 800, margin: 0 }}>📸 Instagram Platform Verileri</h3>
-                                    <span style={{ background: "linear-gradient(45deg, #f09433, #e1306c, #bc1888)", color: "#fff", padding: "4px 12px", borderRadius: "99px", fontSize: "13px", fontWeight: 700 }}>
-                                        {useCountUp(6415, 2000, viewInView).toLocaleString()} Takipçi
-                                    </span>
-                                </div>
-                                
-                                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "20px" }}>
-                                    <div style={{ background: "#fafafa", padding: "12px", borderRadius: "14px", textAlign: "center" }}>
-                                        <DonutChart percent={55.4} label="Erkek" color={COLORS.instaPlatform} />
-                                    </div>
-                                    <div style={{ background: "#fafafa", padding: "12px", borderRadius: "14px", textAlign: "center" }}>
-                                        <DonutChart percent={44.6} label="Kadın" color="#db2777" />
-                                    </div>
-                                </div>
-
-                                <h4 style={{ fontSize: "13px", color: COLORS.gray600, marginBottom: "10px" }}>Yaş Grupları Dağılımı</h4>
-                                <ProgressBar label="25-34 Yaş" percent={55.1} value="Erkek: %29.6 | Kadın: %25.5" animated={viewInView} color={COLORS.instaPlatform} />
-                                <ProgressBar label="35-44 Yaş" percent={18.1} value="Erkek: %10.4 | Kadın: %7.7" animated={viewInView} color="#6B7280" />
-                                <ProgressBar label="18-24 Yaş" percent={13.3} value="Erkek: %7.3 | Kadın: %6.0" animated={viewInView} color="#9CA3AF" />
-                                <ProgressBar label="45-54 Yaş" percent={7.8} value="Erkek: %4.6 | Kadın: %3.2" animated={viewInView} color="#E5E5E5" />
-
-                                <h4 style={{ fontSize: "13px", color: COLORS.gray600, marginTop: "20px", marginBottom: "10px" }}>Öne Çıkan Şehir ve Ülkeler</h4>
-                                <ProgressBar label="Hillah, Irak" percent={62.3} value="%62.3" animated={viewInView} color={COLORS.instaPlatform} />
-                                <ProgressBar label="Amara, Irak" percent={7.1} value="%7.1" animated={viewInView} color="#4B5563" />
-                                <ProgressBar label="Bağdat, Irak" percent={5.3} value="%5.3" animated={viewInView} color="#9CA3AF" />
-                                <ProgressBar label="Irak (Ülke Geneli)" percent={93.8} value="%93.8" animated={viewInView} color={COLORS.dark} />
-                                <ProgressBar label="Türkiye (Ülke Geneli)" percent={2.3} value="%2.3" animated={viewInView} color={COLORS.instaPlatform} />
-                            </div>
-
-                            {/* FACEBOOK SECTOR */}
-                            <div style={{ background: "#fff", borderRadius: "24px", padding: "24px", border: `1px solid ${COLORS.bluePlatform}20`, borderTop: `6px solid ${COLORS.bluePlatform}` }}>
-                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-                                    <h3 style={{ fontSize: "18px", fontWeight: 800, margin: 0 }}>🌐 Facebook Platform Verileri</h3>
-                                    <span style={{ background: COLORS.bluePlatform, color: "#fff", padding: "4px 12px", borderRadius: "99px", fontSize: "13px", fontWeight: 700 }}>
-                                        {useCountUp(2539, 2000, viewInView).toLocaleString()} Takipçi
-                                    </span>
-                                </div>
-
-                                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "20px" }}>
-                                    <div style={{ background: "#fafafa", padding: "12px", borderRadius: "14px", textAlign: "center" }}>
-                                        <DonutChart percent={54.9} label="Erkek" color={COLORS.bluePlatform} />
-                                    </div>
-                                    <div style={{ background: "#fafafa", padding: "12px", borderRadius: "14px", textAlign: "center" }}>
-                                        <DonutChart percent={45.1} label="Kadın" color="#ea580c" />
-                                    </div>
-                                </div>
-
-                                <h4 style={{ fontSize: "13px", color: COLORS.gray600, marginBottom: "10px" }}>Yaş Grupları Dağılımı</h4>
-                                <ProgressBar label="25-34 Yaş" percent={47.1} value="Erkek: %23.5 | Kadın: %23.6" animated={viewInView} color={COLORS.bluePlatform} />
-                                <ProgressBar label="35-44 Yaş" percent={25.6} value="Erkek: %14.6 | Kadın: %11.0" animated={viewInView} color="#6B7280" />
-                                <ProgressBar label="45-54 Yaş" percent={11.0} value="Erkek: %7.7 | Kadın: %3.3" animated={viewInView} color="#9CA3AF" />
-                                <ProgressBar label="18-24 Yaş" percent={10.7} value="Erkek: %5.0 | Kadın: %5.7" animated={viewInView} color="#E5E5E5" />
-
-                                <h4 style={{ fontSize: "13px", color: COLORS.gray600, marginTop: "20px", marginBottom: "10px" }}>Öne Çıkan Şehir ve Ülkeler</h4>
-                                <ProgressBar label="Hillah, Irak" percent={82.2} value="%82.2" animated={viewInView} color={COLORS.bluePlatform} />
-                                <ProgressBar label="Bağdat, Irak" percent={3.7} value="%3.7" animated={viewInView} color="#4B5563" />
-                                <ProgressBar label="Al Hindiyah, Irak" percent={1.8} value="%1.8" animated={viewInView} color="#9CA3AF" />
-                                <ProgressBar label="Irak (Ülke Geneli)" percent={94.6} value="%94.6" animated={viewInView} color={COLORS.dark} />
-                                <ProgressBar label="Türkiye (Ülke Geneli)" percent={0.6} value="%0.6" animated={viewInView} color={COLORS.bluePlatform} />
-                            </div>
-
-                        </section>
-
-                        {/* 4. EN BAŞARILI İÇERİKLER (المحتوى القديم المتميز) */}
-                        <section>
-{/* META ALGORITHM INSIGHTS */}
-<section>
-    <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>
-        🧠 META Algorithm Insights & Behavioral Analysis
-    </h2>
-
-    <div style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-        gap: "20px"
-    }}>
-
-        {/* Algorithm Analysis */}
-        <GlassCard style={{ borderTop: `4px solid ${COLORS.red}` }}>
-            <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "14px" }}>
-                📈 Algoritma Performans Analizi
-            </h3>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-
-                <div style={{
-                    padding: "12px",
-                    borderRadius: "12px",
-                    background: "#fafafa",
-                    border: "1px solid #f0f0f0"
-                }}>
-                    <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "4px" }}>
-                        Reels İçerik Gücü
-                    </div>
-                    <div style={{ fontSize: "12px", color: COLORS.gray600 }}>
-                        Reels videoları standart gönderilere göre
-                        <b style={{ color: COLORS.red }}> %312 daha fazla erişim </b>
-                        elde etti.
-                    </div>
-                </div>
-
-                <div style={{
-                    padding: "12px",
-                    borderRadius: "12px",
-                    background: "#fafafa",
-                    border: "1px solid #f0f0f0"
-                }}>
-                    <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "4px" }}>
-                        İlk 3 Saniye Etkisi
-                    </div>
-                    <div style={{ fontSize: "12px", color: COLORS.gray600 }}>
-                        İlk 3 saniyede güçlü görsel kullanılan videoların
-                        izlenme devam oranı yükseldi.
-                    </div>
-                </div>
-
-                <div style={{
-                    padding: "12px",
-                    borderRadius: "12px",
-                    background: "#fafafa",
-                    border: "1px solid #f0f0f0"
-                }}>
-                    <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "4px" }}>
-                        İnsan Hikayeleri
-                    </div>
-                    <div style={{ fontSize: "12px", color: COLORS.gray600 }}>
-                        Hasta deneyimi ve insani içerikler en yüksek paylaşım
-                        ve yorum oranını sağladı.
-                    </div>
-                </div>
-
+        {/* 1. KPI HEDEFLERİ VE HAFTALIK ÖZET */}
+        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "20px" }}>
+          <GlassCard style={{ borderTop: `4px solid ${COLORS.red}`, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <div>
+              <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>🎯 Instagram Genel Yayın Hedefi (KPI)</h3>
+              <p style={{ fontSize: "12px", color: COLORS.gray400, marginBottom: "16px" }}>İşletme İlerleme Kriteri</p>
+              <ProgressBar label="Tamamlanan Instagram Gönderisi" percent={(236 / 250) * 100} value="236 / 250 Gönderi" animated={viewInView} color={COLORS.instaPlatform} />
             </div>
+            <div style={{ fontSize: "12px", color: COLORS.gray600, background: "#f8f9fa", padding: "10px", borderRadius: "10px", marginTop: "10px" }}>
+              📌 <b>Hedef Durumu:</b> Toplam 250 gönderilik ana planda son 14 içerik kalmıştır.
+            </div>
+          </GlassCard>
+
+          <GlassCard style={{ borderTop: `4px solid ${COLORS.green}` }}>
+            <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>📅 Son Dönem Haftalık Performans</h3>
+            <p style={{ fontSize: "12px", color: COLORS.gray400, marginBottom: "16px" }}>Dönem: 10 Mayıs Pazar - 16 Mayıs Cumartesi</p>
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", borderBottom: "1px dashed #eee", paddingBottom: "6px" }}>
+                <span>Haftalık Yayınlanan Gönderi:</span>
+                <b style={{ color: COLORS.instaPlatform }}>2 Yeni Video</b>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", borderBottom: "1px dashed #eee", paddingBottom: "6px" }}>
+                <span>Yeni Video İzlenme Hacmi:</span>
+                <b>24.6K Görüntülenme</b>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", borderBottom: "1px dashed #eee", paddingBottom: "6px" }}>
+                <span>Hikaye (Story) İzlenmeleri:</span>
+                <b style={{ color: COLORS.green }}>2.4K İzlenme</b>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}>
+                <span>Haftalık Hikaye Büyüme Oranı:</span>
+                <b style={{ color: COLORS.green }}>↑ %115.9 Artış</b>
+              </div>
+            </div>
+          </GlassCard>
+
+          <GlassCard style={{ borderTop: `4px solid ${COLORS.dark}` }}>
+            <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>📋 Görev Yönetimi Paneli</h3>
+            <p style={{ fontSize: "12px", color: COLORS.gray400, marginBottom: "16px" }}>Meta Business Suite Planlayıcı</p>
+            <ProgressBar label="Haftalık Planlanan Görevler" percent={0} value="0 / 7 Görev" animated={viewInView} color={COLORS.gray400} />
+            <div style={{ fontSize: "11px", color: COLORS.gray600, marginTop: "14px" }}>
+              ⚠️ Önümüzdeki hafta içi aktif edilecek 7 yeni yayın görevi planlama aşamasındadır.
+            </div>
+          </GlassCard>
+        </section>
+
+        {/* 2. MAIN STATS DASHBOARD */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>📊 Genel Sayfa ve Etkileşim Metrikleri (Kümülatif)</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: "16px" }}>
+            <StatCard icon="📊" label="Facebook Video İzlenme" value="440.8" suffix="K" growth="%302.5" start={viewInView} platform="Meta Suite" />
+            <StatCard icon="📈" label="Instagram Video İzlenme" value="287.3" suffix="K" growth="%139.6" start={viewInView} platform="Instagram Insights" />
+            <StatCard icon="🎯" label="Toplam Dijital Erişim" value="206" suffix="K" growth="%243.3" start={viewInView} platform="Kitle Geneli" />
+            <StatCard icon="⚡" label="Toplam Etkileşimler" value="8" suffix="K" growth="%211.6" start={viewInView} platform="Reaksiyon & Yorum" />
+            <StatCard icon="👣" label="Facebook Ziyaretleri" value="5.6" suffix="K" growth="%152.4" start={viewInView} platform="Sayfa Girişleri" />
+            <StatCard icon="👁️" label="Instagram Profil İnceleme" value="4.6" suffix="K" growth="%129.5" start={viewInView} platform="Profil Trafiği" />
+          </div>
+        </section>
+
+        {/* 3. PLATFORM SEPARATION */}
+        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(500px, 1fr))", gap: "30px" }}>
+          {/* INSTAGRAM SECTOR */}
+          <div style={{ background: "#fff", borderRadius: "24px", padding: "24px", border: `1px solid ${COLORS.instaPlatform}20`, borderTop: `6px solid ${COLORS.instaPlatform}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+              <h3 style={{ fontSize: "18px", fontWeight: 800, margin: 0 }}>📸 Instagram Platform Verileri</h3>
+              <span style={{ background: "linear-gradient(45deg, #f09433, #e1306c, #bc1888)", color: "#fff", padding: "4px 12px", borderRadius: "99px", fontSize: "13px", fontWeight: 700 }}>
+                {useCountUp(6415, 2000, viewInView).toLocaleString()} Takipçi
+              </span>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "20px" }}>
+              <div style={{ background: "#fafafa", padding: "12px", borderRadius: "14px", textAlign: "center" }}>
+                <DonutChart percent={55.4} label="Erkek" color={COLORS.instaPlatform} />
+              </div>
+              <div style={{ background: "#fafafa", padding: "12px", borderRadius: "14px", textAlign: "center" }}>
+                <DonutChart percent={44.6} label="Kadın" color="#db2777" />
+              </div>
+            </div>
+
+            <h4 style={{ fontSize: "13px", color: COLORS.gray600, marginBottom: "10px" }}>Yaş Grupları Dağılımı</h4>
+            <ProgressBar label="25-34 Yaş" percent={55.1} value="Erkek: %29.6 | Kadın: %25.5" animated={viewInView} color={COLORS.instaPlatform} />
+            <ProgressBar label="35-44 Yaş" percent={18.1} value="Erkek: %10.4 | Kadın: %7.7" animated={viewInView} color="#6B7280" />
+            <ProgressBar label="18-24 Yaş" percent={13.3} value="Erkek: %7.3 | Kadın: %6.0" animated={viewInView} color="#9CA3AF" />
+            <ProgressBar label="45-54 Yaş" percent={7.8} value="Erkek: %4.6 | Kadın: %3.2" animated={viewInView} color="#E5E5E5" />
+
+            <h4 style={{ fontSize: "13px", color: COLORS.gray600, marginTop: "20px", marginBottom: "10px" }}>Öne Çıkan Şehir ve Ülkeler</h4>
+            <ProgressBar label="Hillah, Irak" percent={62.3} value="%62.3" animated={viewInView} color={COLORS.instaPlatform} />
+            <ProgressBar label="Amara, Irak" percent={7.1} value="%7.1" animated={viewInView} color="#4B5563" />
+            <ProgressBar label="Bağdat, Irak" percent={5.3} value="%5.3" animated={viewInView} color="#9CA3AF" />
+            <ProgressBar label="Irak (Ülke Geneli)" percent={93.8} value="%93.8" animated={viewInView} color={COLORS.dark} />
+            <ProgressBar label="Türkiye (Ülke Geneli)" percent={2.3} value="%2.3" animated={viewInView} color={COLORS.instaPlatform} />
+          </div>
+
+          {/* FACEBOOK SECTOR */}
+          <div style={{ background: "#fff", borderRadius: "24px", padding: "24px", border: `1px solid ${COLORS.bluePlatform}20`, borderTop: `6px solid ${COLORS.bluePlatform}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+              <h3 style={{ fontSize: "18px", fontWeight: 800, margin: 0 }}>🌐 Facebook Platform Verileri</h3>
+              <span style={{ background: COLORS.bluePlatform, color: "#fff", padding: "4px 12px", borderRadius: "99px", fontSize: "13px", fontWeight: 700 }}>
+                {useCountUp(2539, 2000, viewInView).toLocaleString()} Takipçi
+              </span>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "20px" }}>
+              <div style={{ background: "#fafafa", padding: "12px", borderRadius: "14px", textAlign: "center" }}>
+                <DonutChart percent={54.9} label="Erkek" color={COLORS.bluePlatform} />
+              </div>
+              <div style={{ background: "#fafafa", padding: "12px", borderRadius: "14px", textAlign: "center" }}>
+                <DonutChart percent={45.1} label="Kadın" color="#ea580c" />
+              </div>
+            </div>
+
+            <h4 style={{ fontSize: "13px", color: COLORS.gray600, marginBottom: "10px" }}>Yaş Grupları Dağılımı</h4>
+            <ProgressBar label="25-34 Yaş" percent={47.1} value="Erkek: %23.5 | Kadın: %23.6" animated={viewInView} color={COLORS.bluePlatform} />
+            <ProgressBar label="35-44 Yaş" percent={25.6} value="Erkek: %14.6 | Kadın: %11.0" animated={viewInView} color="#6B7280" />
+            <ProgressBar label="45-54 Yaş" percent={11.0} value="Erkek: %7.7 | Kadın: %3.3" animated={viewInView} color="#9CA3AF" />
+            <ProgressBar label="18-24 Yaş" percent={10.7} value="Erkek: %5.0 | Kadın: %5.7" animated={viewInView} color="#E5E5E5" />
+
+            <h4 style={{ fontSize: "13px", color: COLORS.gray600, marginTop: "20px", marginBottom: "10px" }}>Öne Çıkan Şehir ve Ülkeler</h4>
+            <ProgressBar label="Hillah, Irak" percent={82.2} value="%82.2" animated={viewInView} color={COLORS.bluePlatform} />
+            <ProgressBar label="Bağdat, Irak" percent={3.7} value="%3.7" animated={viewInView} color="#4B5563" />
+            <ProgressBar label="Al Hindiyah, Irak" percent={1.8} value="%1.8" animated={viewInView} color="#9CA3AF" />
+            <ProgressBar label="Irak (Ülke Geneli)" percent={94.6} value="%94.6" animated={viewInView} color={COLORS.dark} />
+            <ProgressBar label="Türkiye (Ülke Geneli)" percent={0.6} value="%0.6" animated={viewInView} color={COLORS.bluePlatform} />
+          </div>
+        </section>
+
+        {/* 4. META ALGORITHM INSIGHTS */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>
+            🧠 META Algorithm Insights & Behavioral Analysis
+          </h2>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "20px" }}>
+            {/* Algorithm Analysis */}
+            <GlassCard style={{ borderTop: `4px solid ${COLORS.red}` }}>
+              <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "14px" }}>📈 Algoritma Performans Analizi</h3>
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                <div style={{ padding: "12px", borderRadius: "12px", background: "#fafafa", border: "1px solid #f0f0f0" }}>
+                  <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "4px" }}>Reels İçerik Gücü</div>
+                  <div style={{ fontSize: "12px", color: COLORS.gray600 }}>
+                    Reels videoları standart gönderilere göre <b style={{ color: COLORS.red }}> %312 daha fazla erişim </b> elde etti.
+                  </div>
+                </div>
+                <div style={{ padding: "12px", borderRadius: "12px", background: "#fafafa", border: "1px solid #f0f0f0" }}>
+                  <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "4px" }}>İlk 3 Saniye Etkisi</div>
+                  <div style={{ fontSize: "12px", color: COLORS.gray600 }}>
+                    İlk 3 saniyede güçlü görsel kullanılan videoların izlenme devam oranı yükseldi.
+                  </div>
+                </div>
+                <div style={{ padding: "12px", borderRadius: "12px", background: "#fafafa", border: "1px solid #f0f0f0" }}>
+                  <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "4px" }}>İnsan Hikayeleri</div>
+                  <div style={{ fontSize: "12px", color: COLORS.gray600 }}>
+                    Hasta deneyimi ve insani içerikler en yüksek paylaşım ve yorum oranını sağladı.
+                  </div>
+                </div>
+              </div>
+            </GlassCard>
+
+            {/* Best Engagement Times */}
+            <GlassCard style={{ borderTop: `4px solid ${COLORS.bluePlatform}` }}>
+              <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "14px" }}>⏰ En Güçlü Etkileşim Saatleri</h3>
+              <ProgressBar label="Pazartesi" percent={88} value="20:00" animated={viewInView} color={COLORS.bluePlatform} />
+              <ProgressBar label="Çarşamba" percent={95} value="21:30" animated={viewInView} color={COLORS.instaPlatform} />
+              <ProgressBar label="Cuma" percent={81} value="19:00" animated={viewInView} color={COLORS.red} />
+              <div style={{ marginTop: "18px", padding: "12px", borderRadius: "12px", background: "#fafafa", fontSize: "12px", color: COLORS.gray600, lineHeight: 1.7 }}>
+                📌 Kullanıcı kitlesi özellikle akşam saatlerinde aktiflik göstermektedir. En yüksek organik erişim 20:00 - 22:00 arasında elde edilmiştir.
+              </div>
+            </GlassCard>
+
+            {/* Retention */}
+            <GlassCard style={{ borderTop: `4px solid ${COLORS.green}` }}>
+              <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "14px" }}>🎬 Video Retention Analizi</h3>
+              <ProgressBar label="Dünya Ebe Günü" percent={84} value="%84 İzleme" animated={viewInView} color={COLORS.green} />
+              <ProgressBar label="Hemşireler Günü" percent={78} value="%78 İzleme" animated={viewInView} color={COLORS.green} />
+              <ProgressBar label="Hasta Deneyimi" percent={69} value="%69 İzleme" animated={viewInView} color={COLORS.green} />
+              <div style={{ marginTop: "18px", fontSize: "12px", color: COLORS.gray600, background: "#fafafa", padding: "12px", borderRadius: "12px" }}>
+                📊 Ortalama video tamamlama oranı platform ortalamasının üzerinde gerçekleşmiştir.
+              </div>
+            </GlassCard>
+          </div>
+        </section>
+
+        {/* 5. EN BAŞARILI İÇERİKLER */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>🏆 Öne Çıkan Kurumsal İçerikler (En Başarılı Videolar)</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
+            <ContentCard emoji="🤰" title="Dünya Ebe Günü Özel Videosu" views="152.5K" engagement="968" reach="82.1K" duration="0:45" />
+            <ContentCard emoji="🩺" title="Hemşireler Günü Kutlama Klibi" views="68.2K" engagement="740" reach="45.1K" duration="0:38" />
+            <ContentCard emoji="❤️" title="Hasta Deneyimleri ve Memnuniyet" views="54.0K" engagement="890" reach="33.8K" duration="1:12" />
+            <ContentCard emoji="🏛️" title="Sağlık Bakanlığı Resmi Heyet Ziyareti" views="41.9K" engagement="1,037" reach="21.7K" duration="1:05" />
+          </div>
+        </section>
+
+        {/* 6. WEEKLY CONTENT PUBLISHING PLAN */}
+        <section style={{ marginTop: "10px" }}>
+          <h2 style={{ fontSize: "22px", fontWeight: 900, marginBottom: "22px", color: COLORS.dark }}>
+            📅 Haftalık İçerik Yayın Planı
+          </h2>
+          {weeklyPlan.map((item, index) => (
+            <AccordionItem key={index} item={item} index={index} />
+          ))}
+        </section>
+
+        {/* EXECUTIVE SUMMARY */}
+        <GlassCard style={{ borderLeft: `5px solid ${COLORS.red}` }}>
+          <h3 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "12px" }}>📌 Executive Summary</h3>
+          <p style={{ fontSize: "14px", color: COLORS.gray600, lineHeight: 1.9 }}>
+            Bu rapor döneminde dijital erişim oranı güçlü şekilde yükselmiş, Meta algoritmalarında özellikle Reels içerikleri yüksek performans göstermiştir. Sağlık ve insani hikaye temelli videolar en yüksek organik erişim ve kullanıcı etkileşimi elde eden içerik kategorileri olmuştur.
+          </p>
         </GlassCard>
 
-        {/* Best Engagement Times */}
-        <GlassCard style={{ borderTop: `4px solid ${COLORS.bluePlatform}` }}>
-            <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "14px" }}>
-                ⏰ En Güçlü Etkileşim Saatleri
-            </h3>
+        {/* TRAFFIC SOURCES */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>📡 Traffic Sources Analytics</h2>
+          <GlassCard style={{ borderTop: `4px solid ${COLORS.instaPlatform}` }}>
+            <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "14px" }}>📡 Trafik Kaynak Analizi</h3>
+            <ProgressBar label="Reels Feed" percent={74} value="%74" animated={viewInView} color={COLORS.instaPlatform} />
+            <ProgressBar label="Explore" percent={18} value="%18" animated={viewInView} color={COLORS.bluePlatform} />
+            <ProgressBar label="Profil Ziyaretleri" percent={8} value="%8" animated={viewInView} color={COLORS.red} />
+          </GlassCard>
+        </section>
 
-            <ProgressBar
-                label="Pazartesi"
-                percent={88}
-                value="20:00"
-                animated={viewInView}
-                color={COLORS.bluePlatform}
-            />
-
-            <ProgressBar
-                label="Çarşamba"
-                percent={95}
-                value="21:30"
-                animated={viewInView}
-                color={COLORS.instaPlatform}
-            />
-
-            <ProgressBar
-                label="Cuma"
-                percent={81}
-                value="19:00"
-                animated={viewInView}
-                color={COLORS.red}
-            />
-
-            <div style={{
-                marginTop: "18px",
-                padding: "12px",
-                borderRadius: "12px",
-                background: "#fafafa",
-                fontSize: "12px",
-                color: COLORS.gray600,
-                lineHeight: 1.7
-            }}>
-                📌 Kullanıcı kitlesi özellikle akşam saatlerinde
-                aktiflik göstermektedir. En yüksek organik erişim
-                20:00 - 22:00 arasında elde edilmiştir.
+        {/* BRAND TRUST */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>🏥 Brand Trust & Authority</h2>
+          <GlassCard style={{ borderTop: `4px solid ${COLORS.green}` }}>
+            <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center", flexWrap: "wrap", gap: "20px" }}>
+              <DonutChart percent={91} label="Toplum Güveni" color={COLORS.green} />
+              <DonutChart percent={88} label="Marka Bilinirliği" color={COLORS.red} />
+              <DonutChart percent={94} label="Hasta Etkileşimi" color={COLORS.bluePlatform} />
             </div>
-        </GlassCard>
+          </GlassCard>
+        </section>
 
-        {/* Retention */}
-        <GlassCard style={{ borderTop: `4px solid ${COLORS.green}` }}>
-            <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "14px" }}>
-                🎬 Video Retention Analizi
-            </h3>
+        {/* AI RECOMMENDATIONS */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>Recommendations</h2>
+          <GlassCard style={{ borderTop: `4px solid ${COLORS.dark}` }}>
+            <ul style={{ paddingLeft: "18px", color: COLORS.gray600, lineHeight: 2, fontSize: "13px" }}>
+              <li>Akşam saatlerinde Reels paylaşımı artırılmalıdır.</li>
+              <li>30-45 saniyelik videolar daha yüksek retention sağlamaktadır.</li>
+              <li>Doktor konuşmalı videolar önerilmektedir.</li>
+              <li>İnsani hikaye temelli içerikler daha yüksek paylaşım almaktadır.</li>
+            </ul>
+          </GlassCard>
+        </section>
 
-            <ProgressBar
-                label="Dünya Ebe Günü"
-                percent={84}
-                value="%84 İzleme"
-                animated={viewInView}
-                color={COLORS.green}
-            />
+        {/* VIRAL SCORE */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>🔥 Viral Performance Score</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px" }}>
+            <StatCard icon="🚀" label="Viral Score" value="92" suffix="/100" growth="%38" start={viewInView} platform="Meta Intelligence" />
+            <StatCard icon="📈" label="Organic Growth" value="243" suffix="%" growth="%67" start={viewInView} platform="Audience Expansion" />
+            <StatCard icon="⚡" label="Engagement Power" value="88" suffix="/100" growth="%42" start={viewInView} platform="Interaction Quality" />
+          </div>
+        </section>
 
-            <ProgressBar
-                label="Hemşireler Günü"
-                percent={78}
-                value="%78 İzleme"
-                animated={viewInView}
-                color={COLORS.green}
-            />
+        {/* FOOTER */}
+        <footer style={{ marginTop: "60px", borderTop: `1px solid ${COLORS.gray200}`, paddingTop: "24px", textAlign: "center", color: COLORS.gray600, fontSize: "13px" }}>
+          <p style={{ fontWeight: 700, color: COLORS.redDark }}>Issued by: Media & Communications Department – Şam Health Babylon</p>
+          <p>All Rights Reserved © Fatima Riyadh Abdul-Sahib</p>
+          <p>Medisam Healthcare - Imam Sadık Hospital</p>
+          <p>Phone: +964 783 541 6540</p>
+          <p>Instagram: @samhealthimamsadikbabil</p>
+        </footer>
 
-            <ProgressBar
-                label="Hasta Deneyimi"
-                percent={69}
-                value="%69 İzleme"
-                animated={viewInView}
-                color={COLORS.green}
-            />
-
-            <div style={{
-                marginTop: "18px",
-                fontSize: "12px",
-                color: COLORS.gray600,
-                background: "#fafafa",
-                padding: "12px",
-                borderRadius: "12px"
-            }}>
-                📊 Ortalama video tamamlama oranı platform ortalamasının
-                üzerinde gerçekleşmiştir.
-            </div>
-        </GlassCard>
-
+      </div>
     </div>
-</section>
-                            <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>🏆 Öne Çıkan Kurumsal İçerikler (En Başarılı Videolar)</h2>
-                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
-                                <ContentCard emoji="🤰" title="Dünya Ebe Günü Özel Videosu" views="152.5K" engagement="968" reach="82.1K" duration="0:45" />
-                                <ContentCard emoji="🩺" title="Hemşireler Günü Kutlama Klibi" views="68.2K" engagement="740" reach="45.1K" duration="0:38" />
-                                <ContentCard emoji="❤️" title="Hasta Deneyimleri ve Memnuniyet" views="54.0K" engagement="890" reach="33.8K" duration="1:12" />
-                                <ContentCard emoji="🏛️" title="Sağlık Bakanlığı Resmi Heyet Ziyareti" views="41.9K" engagement="1,037" reach="21.7K" duration="1:05" />
-                            </div>
-                        </section>
+  );
+}
 
-                    </div>
-{/* EXECUTIVE SUMMARY */}
-<GlassCard style={{
-    borderLeft: `5px solid ${COLORS.red}`,
-}}>
-    <h3 style={{
-        fontSize: "18px",
-        fontWeight: 800,
-        marginBottom: "12px"
-    }}>
-        📌 Executive Summary
-    </h3>
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
 
-    <p style={{
-        fontSize: "14px",
-        color: COLORS.gray600,
-        lineHeight: 1.9
-    }}>
-        Bu rapor döneminde dijital erişim oranı güçlü şekilde yükselmiş,
-        Meta algoritmalarında özellikle Reels içerikleri yüksek performans göstermiştir.
-        Sağlık ve insani hikaye temelli videolar en yüksek organik erişim ve
-        kullanıcı etkileşimi elde eden içerik kategorileri olmuştur.
-    </p>
-</GlassCard>
+</script>
+</body>
+</html>
 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ŞAM HEALTH - Meta Business Suite Kurumsal Performans Raporu & Yayın Planı</title>
 
-{/* TRAFFIC SOURCES */}
-<section>
-    <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>
-        📡 Traffic Sources Analytics
-    </h2>
+<!-- React, ReactDOM ve Babel CDN Bağlantıları -->
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-    <GlassCard style={{ borderTop: `4px solid ${COLORS.instaPlatform}` }}>
-        <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "14px" }}>
-            📡 Trafik Kaynak Analizi
-        </h3>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #F4F6F8;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #0D0D0D;
+}
 
-        <ProgressBar
-            label="Reels Feed"
-            percent={74}
-            value="%74"
-            animated={viewInView}
-            color={COLORS.instaPlatform}
-        />
+* {
+  box-sizing: border-box;
+}
 
-        <ProgressBar
-            label="Explore"
-            percent={18}
-            value="%18"
-            animated={viewInView}
-            color={COLORS.bluePlatform}
-        />
+::-webkit-scrollbar {
+  width: 8px;
+}
 
-        <ProgressBar
-            label="Profil Ziyaretleri"
-            percent={8}
-            value="%8"
-            animated={viewInView}
-            color={COLORS.red}
-        />
-    </GlassCard>
-</section>
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 99px;
+}
+</style>
+</head>
 
+<body>
 
-{/* BRAND TRUST */}
-<section>
-    <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>
-        🏥 Brand Trust & Authority
-    </h2>
+<div id="root"></div>
 
-    <GlassCard style={{ borderTop: `4px solid ${COLORS.green}` }}>
-        <div style={{
-            display: "flex",
-            justifyContent: "space-around",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "20px"
-        }}>
-            <DonutChart percent={91} label="Toplum Güveni" color={COLORS.green} />
-            <DonutChart percent={88} label="Marka Bilinirliği" color={COLORS.red} />
-            <DonutChart percent={94} label="Hasta Etkileşimi" color={COLORS.bluePlatform} />
-        </div>
-    </GlassCard>
-</section>
+<script type="text/babel">
 
+const { useState, useEffect, useRef } = React;
 
-{/* AI RECOMMENDATIONS */}
-<section>
-    <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>
-          Recommendations
-    </h2>
+const COLORS = {
+  red: "#C0111F",
+  redLight: "#E8192C",
+  redDark: "#8B0D16",
+  white: "#FFFFFF",
+  gray100: "#F2F2F2",
+  gray200: "#E5E5E5",
+  gray400: "#9CA3AF",
+  gray600: "#4B5563",
+  dark: "#0D0D0D",
+  bluePlatform: "#1877F2",
+  instaPlatform: "#E1306C",
+  green: "#16a34a",
+  greenLight: "#dcfce7"
+};
 
-    <GlassCard style={{ borderTop: `4px solid ${COLORS.dark}` }}>
-        <ul style={{
-            paddingLeft: "18px",
-            color: COLORS.gray600,
-            lineHeight: 2,
-            fontSize: "13px"
-        }}>
-            <li>Akşam saatlerinde Reels paylaşımı artırılmalıdır.</li>
-            <li>30-45 saniyelik videolar daha yüksek retention sağlamaktadır.</li>
-            <li>Doktor konuşmalı videolar önerilmektedir.</li>
-            <li>İnsani hikaye temelli içerikler daha yüksek paylaşım almaktadır.</li>
-        </ul>
-    </GlassCard>
-</section>
+// ---------------- ANIMATION HOOKS ----------------
 
+const useCountUp = (target, duration = 2000, start = false) => {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!start) return;
 
-{/* VIRAL SCORE */}
-<section>
-    <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>
-        🔥 Viral Performance Score
-    </h2>
+    let startTime = null;
 
-    <div style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-        gap: "16px"
-    }}>
-        <StatCard
-            icon="🚀"
-            label="Viral Score"
-            value="92"
-            suffix="/100"
-            growth="%38"
-            start={viewInView}
-            platform="Meta Intelligence"
-        />
+    const animate = (timestamp) => {
+      if (!startTime) startTime = timestamp;
 
-        <StatCard
-            icon="📈"
-            label="Organic Growth"
-            value="243"
-            suffix="%"
-            growth="%67"
-            start={viewInView}
-            platform="Audience Expansion"
-        />
+      const progress = Math.min((timestamp - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
 
-        <StatCard
-            icon="⚡"
-            label="Engagement Power"
-            value="88"
-            suffix="/100"
-            growth="%42"
-            start={viewInView}
-            platform="Interaction Quality"
-        />
-    </div>
-</section>
+      setCount(Math.floor(eased * target));
 
-                    {/* FOOTER */}
-                    <footer style={{ marginTop: "60px", borderTop: `1px solid ${COLORS.gray200}`, paddingTop: "24px", textAlign: "center", color: COLORS.gray600, fontSize: "13px" }}>
-                        <p style={{ fontWeight: 700, color: COLORS.redDark }}>Issued by: Media & Communications Department – Şam Health Babylon</p>
-                        <p>All Rights Reserved © Fatima Riyadh Abdul-Sahib
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      }
+    };
 
-Medisam Healthcare - Imam Sadık Hospital
+    requestAnimationFrame(animate);
 
-Phone: +964 783 541 6540
+  }, [target, duration, start]);
+  return count;
+};
 
-Instagram: @samhealthimamsadikbabil</p>
-                    </footer>
-
-                </div>
-            );
+const useInView = (threshold = 0.01) => {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
         }
+      },
+      { threshold }
+    );
 
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
-    </script>
+    if (ref.current) observer.observe(ref.current);
+
+    return () => observer.disconnect();
+
+  }, [threshold]);
+  return [ref, inView];
+};
+
+// ---------------- COMPONENTS ----------------
+
+const GlassCard = ({ children, style = {} }) => (
+  <div style={{
+    background: "rgba(255,255,255,0.9)",
+    backdropFilter: "blur(20px)",
+    borderRadius: "22px",
+    border: "1px solid rgba(0,0,0,0.05)",
+    boxShadow: "0 10px 40px rgba(0,0,0,0.03)",
+    padding: "24px",
+    ...style
+  }}>
+    {children}
+  </div>
+);
+
+const ProgressBar = ({
+  percent,
+  label,
+  value,
+  animated,
+  color = COLORS.red
+}) => (
+  <div style={{ marginBottom: "14px" }}>
+    <div style={{
+      display: "flex",
+      justifyContent: "space-between",
+      marginBottom: "6px"
+    }}>
+      <span style={{
+        fontSize: "13px",
+        color: COLORS.gray600,
+        fontWeight: 600
+      }}>
+        {label}
+      </span>
+      <span style={{
+        fontSize: "13px",
+        color: color,
+        fontWeight: 800
+      }}>
+        {value}
+      </span>
+    </div>
+    <div style={{
+      height: "7px",
+      background: COLORS.gray100,
+      borderRadius: "99px",
+      overflow: "hidden"
+    }}>
+      <div style={{
+        height: "100%",
+        width: animated ? `${percent}%` : "0%",
+        background: color,
+        borderRadius: "99px",
+        transition: "width 1.4s cubic-bezier(0.4,0,0.2,1)"
+      }} />
+    </div>
+  </div>
+);
+
+const StatCard = ({
+  icon,
+  label,
+  value,
+  growth,
+  suffix = "",
+  start,
+  platform
+}) => {
+  const numericVal = parseFloat(
+    value.toString().replace(/[^0-9.]/g, "")
+  );
+
+  const isDecimal = value.toString().includes(".");
+  const count = useCountUp(
+    isDecimal ? numericVal * 10 : numericVal,
+    2000,
+    start
+  );
+
+  const display = isDecimal
+    ? (count / 10).toFixed(1)
+    : count.toLocaleString();
+
+  return (
+    <GlassCard style={{ position: "relative" }}>
+      <div style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "flex-start"
+      }}>
+        <div>
+          <div style={{
+            fontSize: "11px",
+            fontWeight: 800,
+            color: COLORS.gray400,
+            textTransform: "uppercase",
+            marginBottom: "6px"
+          }}>
+            {label}
+          </div>
+          <div style={{
+            fontSize: "30px",
+            fontWeight: 900,
+            color: COLORS.dark
+          }}>
+            {display}{suffix}
+          </div>
+          {growth && (
+            <div style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              marginTop: "8px",
+              padding: "4px 10px",
+              background: COLORS.greenLight,
+              borderRadius: "99px",
+              fontSize: "11px",
+              fontWeight: 800,
+              color: COLORS.green
+            }}>
+              ↑ {growth}
+            </div>
+          )}
+        </div>
+        <div style={{
+          width: "44px",
+          height: "44px",
+          borderRadius: "14px",
+          background: `linear-gradient(135deg, ${COLORS.red}, ${COLORS.redDark})`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "#fff",
+          fontSize: "20px"
+        }}>
+          {icon}
+        </div>
+      </div>
+      {platform && (
+        <div style={{
+          marginTop: "14px",
+          paddingTop: "10px",
+          borderTop: `1px solid ${COLORS.gray100}`,
+          fontSize: "11px",
+          color: COLORS.gray400,
+          fontWeight: 700
+        }}>
+          {platform}
+        </div>
+      )}
+    </GlassCard>
+  );
+};
+
+const DonutChart = ({ percent, size = 90, label, color = COLORS.red }) => {
+  const r = (size / 2) - 6;
+  const circ = 2 * Math.PI * r;
+  const dash = (percent / 100) * circ;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
+      <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={COLORS.gray100} strokeWidth="5" />
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth="5" strokeDasharray={`${dash} ${circ}`} strokeLinecap="round" style={{ transition: "stroke-dasharray 1.5s ease" }} />
+        <text x={size/2} y={size/2} textAnchor="middle" dominantBaseline="central" style={{ transform: "rotate(90deg)", transformOrigin: `${size/2}px ${size/2}px` }} fill={COLORS.dark} fontSize="13" fontWeight="800">
+          %{percent}
+        </text>
+      </svg>
+      <span style={{ fontSize: "11px", color: COLORS.gray600, fontWeight: 600, textAlign: "center" }}>{label}</span>
+    </div>
+  );
+};
+
+const ContentCard = ({ emoji, title, views, engagement, reach, duration }) => (
+  <GlassCard>
+    <div style={{ width: "100%", height: "80px", borderRadius: "10px", background: `${COLORS.red}10`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "32px", marginBottom: "12px" }}>{emoji}</div>
+    <div style={{ fontSize: "13px", fontWeight: 700, color: COLORS.dark, marginBottom: "12px", height: "36px", overflow: "hidden" }}>{title}</div>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "10px" }}>
+      <div style={{ padding: "6px", background: "#fcfcfc", borderRadius: "8px", textAlign: "center", border: "1px solid #f0f0f0" }}>
+        <div style={{ fontSize: "12px", fontWeight: 800, color: COLORS.red }}>{views}</div>
+        <div style={{ fontSize: "9px", color: COLORS.gray400 }}>İzlenme</div>
+      </div>
+      <div style={{ padding: "6px", background: "#fcfcfc", borderRadius: "8px", textAlign: "center", border: "1px solid #f0f0f0" }}>
+        <div style={{ fontSize: "12px", fontWeight: 800, color: COLORS.red }}>{engagement}</div>
+        <div style={{ fontSize: "9px", color: COLORS.gray400 }}>Etkileşim</div>
+      </div>
+    </div>
+    <div style={{ fontSize: "11px", color: COLORS.gray600, display: "flex", justifyContent: "space-between", borderTop: `1px solid ${COLORS.gray100}`, paddingTop: "8px" }}>
+      <span>Erişim: <b>{reach}</b></span>
+      <span>Süre: <b>{duration}</b></span>
+    </div>
+  </GlassCard>
+);
+
+const AccordionItem = ({ item, index }) => {
+  const [open, setOpen] = useState(index === 0);
+  return (
+    <div style={{
+      marginBottom: "16px",
+      borderRadius: "22px",
+      overflow: "hidden",
+      background: "#fff",
+      border: `1px solid ${item.color}20`,
+      boxShadow: "0 10px 30px rgba(0,0,0,0.03)"
+    }}>
+      {/* HEADER */}
+      <div
+        onClick={() => setOpen(!open)}
+        style={{
+          cursor: "pointer",
+          padding: "20px 22px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          background: `linear-gradient(135deg, ${item.color}15, #fff)`
+        }}
+      >
+        <div style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "14px"
+        }}>
+          <div style={{
+            width: "54px",
+            height: "54px",
+            borderRadius: "18px",
+            background: item.color,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#fff",
+            fontSize: "24px",
+            boxShadow: `0 10px 20px ${item.color}40`
+          }}>
+            {item.icon}
+          </div>
+          <div>
+            <div style={{
+              fontSize: "17px",
+              fontWeight: 900,
+              color: COLORS.dark
+            }}>
+              {item.day}
+            </div>
+            <div style={{
+              fontSize: "13px",
+              color: COLORS.gray600,
+              marginTop: "2px"
+            }}>
+              {item.title}
+            </div>
+          </div>
+        </div>
+        <div style={{
+          width: "38px",
+          height: "38px",
+          borderRadius: "12px",
+          background: `${item.color}15`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: item.color,
+          fontWeight: 900,
+          fontSize: "18px",
+          transform: open ? "rotate(180deg)" : "rotate(0deg)",
+          transition: "0.4s"
+        }}>
+          ⌄
+        </div>
+      </div>
+
+      {/* CONTENT */}
+      <div style={{
+        maxHeight: open ? "500px" : "0px",
+        overflow: "hidden",
+        transition: "all 0.6s cubic-bezier(0.4,0,0.2,1)",
+        background: "#fff"
+      }}>
+        <div style={{
+          padding: "20px 24px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "12px"
+        }}>
+          {item.content.map((point, i) => (
+            <div
+              key={i}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                padding: "12px 14px",
+                borderRadius: "14px",
+                background: "#fafafa",
+                border: "1px solid #f0f0f0",
+                opacity: open ? 1 : 0,
+                transform: open ? "translateY(0px)" : "translateY(10px)",
+                transition: `all 0.4s ease ${i * 0.08}s`
+              }}
+            >
+              <div style={{
+                width: "8px",
+                height: "8px",
+                borderRadius: "99px",
+                background: item.color
+              }} />
+              <span style={{
+                fontSize: "13px",
+                color: COLORS.gray600,
+                fontWeight: 600
+              }}>
+                {point}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ---------------- MAIN APP ----------------
+
+function App() {
+  const [viewRef, viewInView] = useInView(0.01);
+
+  const weeklyPlan = [
+    {
+      day: "Cumartesi",
+      color: COLORS.red,
+      icon: "🎥",
+      title: "Kurumsal Reel Günü",
+      content: [
+        "Hasta yolculuğu videosu",
+        "Instagram story anketi",
+      ]
+    },
+    {
+      day: "Pazar",
+      color: COLORS.green,
+      icon: "❤️",
+      title: "İnsani Hikaye",
+      content: [
+        "Doktor mesajı",
+        "Duygusal topluluk içeriği",
+      ]
+    },
+    {
+      day: "Pazartesi",
+      color: COLORS.instaPlatform,
+      icon: "🩺",
+      title: "Tıbbi Eğitim İçeriği",
+      content: [
+        "30 saniyelik doktor videosu",
+        "Quiz & story etkileşimi",
+      ]
+    },
+    {
+      day: "Salı",
+      color: COLORS.bluePlatform,
+      icon: "👨‍⚕️",
+      title: "Kadro Tanıtımı",
+      content: [
+        "Behind the scenes görüntüleri",
+        "Ameliyathane sinematik görüntüleri",
+      ]
+    },
+    {
+      day: "Çarşamba",
+      color: "#7c3aed",
+      icon: "📊",
+      title: "Kurumsal İstatistikler",
+      content: [
+        "Laboratuvar analizleri",
+        "Infographic paylaşımı"
+      ]
+    },
+    {
+      day: "Perşembe",
+      color: "#ea580c",
+      icon: "🔥",
+      title: "Trend & Viral Reels",
+      content: [
+        "Trend ses kullanımı",
+        "15 saniyelik hızlı reels",
+        "Cinematic transition",
+      ]
+    },
+    {
+      day: "Cuma",
+      color: COLORS.dark,
+      icon: "🌙",
+      title: "Topluluk & Marka",
+      content: [
+        "Haftalık özet",
+      ]
+    }
+  ];
+
+  return (
+    <div ref={viewRef} style={{ padding: "40px 24px", maxWidth: "1300px", margin: "0 auto" }}>
+
+      {/* MASTER HEADER */}
+      <header style={{ textAlign: "center", marginBottom: "50px" }}>
+        <img
+          src="https://i.ibb.co/1tp7B0k1/571214986-122150781572688161-4923736819278000461-n-1.jpg"
+          alt="ŞAM HEALTH Logo"
+          style={{
+            width: "140px",
+            marginBottom: "20px",
+            objectFit: "contain",
+            filter: "drop-shadow(0 10px 20px rgba(0,0,0,0.08))"
+          }}
+        />
+        <span style={{ color: COLORS.red, fontWeight: 900, fontSize: "13px", letterSpacing: "0.2em", display: "block" }}>
+          ŞAM HEALTH MEDYA GRUBU
+        </span>
+        <h1 style={{ fontSize: "38px", fontWeight: 900, marginTop: "10px", color: COLORS.dark }}>
+          Bütünleşik Dijital Medya & Kitle Raporu
+        </h1>
+        <p style={{ color: COLORS.gray600, fontSize: "16px", maxWidth: "700px", margin: "10px auto 0 auto", lineHeight: 1.7 }}>
+          İmam Sadık Eğitim Hastanesi sosyal medya kanalları (Facebook & Instagram) içerik üretim hedefleri, kullanıcı demografisi ve coğrafi erişim analitik kokpiti.
+        </p>
+      </header>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "40px" }}>
+
+        {/* 1. KPI HEDEFLERİ VE HAFTALIK ÖZET */}
+        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "20px" }}>
+          <GlassCard style={{ borderTop: `4px solid ${COLORS.red}`, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <div>
+              <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>🎯 Instagram Genel Yayın Hedefi (KPI)</h3>
+              <p style={{ fontSize: "12px", color: COLORS.gray400, marginBottom: "16px" }}>İşletme İlerleme Kriteri</p>
+              <ProgressBar label="Tamamlanan Instagram Gönderisi" percent={(236 / 250) * 100} value="236 / 250 Gönderi" animated={viewInView} color={COLORS.instaPlatform} />
+            </div>
+            <div style={{ fontSize: "12px", color: COLORS.gray600, background: "#f8f9fa", padding: "10px", borderRadius: "10px", marginTop: "10px" }}>
+              📌 <b>Hedef Durumu:</b> Toplam 250 gönderilik ana planda son 14 içerik kalmıştır.
+            </div>
+          </GlassCard>
+
+          <GlassCard style={{ borderTop: `4px solid ${COLORS.green}` }}>
+            <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>📅 Son Dönem Haftalık Performans</h3>
+            <p style={{ fontSize: "12px", color: COLORS.gray400, marginBottom: "16px" }}>Dönem: 10 Mayıs Pazar - 16 Mayıs Cumartesi</p>
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", borderBottom: "1px dashed #eee", paddingBottom: "6px" }}>
+                <span>Haftalık Yayınlanan Gönderi:</span>
+                <b style={{ color: COLORS.instaPlatform }}>2 Yeni Video</b>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", borderBottom: "1px dashed #eee", paddingBottom: "6px" }}>
+                <span>Yeni Video İzlenme Hacmi:</span>
+                <b>24.6K Görüntülenme</b>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", borderBottom: "1px dashed #eee", paddingBottom: "6px" }}>
+                <span>Hikaye (Story) İzlenmeleri:</span>
+                <b style={{ color: COLORS.green }}>2.4K İzlenme</b>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}>
+                <span>Haftalık Hikaye Büyüme Oranı:</span>
+                <b style={{ color: COLORS.green }}>↑ %115.9 Artış</b>
+              </div>
+            </div>
+          </GlassCard>
+
+          <GlassCard style={{ borderTop: `4px solid ${COLORS.dark}` }}>
+            <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>📋 Görev Yönetimi Paneli</h3>
+            <p style={{ fontSize: "12px", color: COLORS.gray400, marginBottom: "16px" }}>Meta Business Suite Planlayıcı</p>
+            <ProgressBar label="Haftalık Planlanan Görevler" percent={0} value="7 / 7 Görev" animated={viewInView} color={COLORS.gray400} />
+            <div style={{ fontSize: "11px", color: COLORS.gray600, marginTop: "14px" }}>
+⚠️ Haftalık yayın planı güncellenmiştir.            </div>
+          </GlassCard>
+        </section>
+
+        {/* 2. MAIN STATS DASHBOARD */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>📊 Genel Sayfa ve Etkileşim Metrikleri (Kümülatif)</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: "16px" }}>
+            <StatCard icon="📊" label="Facebook Video İzlenme" value="440.8" suffix="K" growth="%302.5" start={viewInView} platform="Meta Suite" />
+            <StatCard icon="📈" label="Instagram Video İzlenme" value="287.3" suffix="K" growth="%139.6" start={viewInView} platform="Instagram Insights" />
+            <StatCard icon="🎯" label="Toplam Dijital Erişim" value="206" suffix="K" growth="%243.3" start={viewInView} platform="Kitle Geneli" />
+            <StatCard icon="⚡" label="Toplam Etkileşimler" value="8" suffix="K" growth="%211.6" start={viewInView} platform="Reaksiyon & Yorum" />
+            <StatCard icon="👣" label="Facebook Ziyaretleri" value="5.6" suffix="K" growth="%152.4" start={viewInView} platform="Sayfa Girişleri" />
+            <StatCard icon="👁️" label="Instagram Profil İnceleme" value="4.6" suffix="K" growth="%129.5" start={viewInView} platform="Profil Trafiği" />
+          </div>
+        </section>
+
+        {/* 3. PLATFORM SEPARATION */}
+        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(500px, 1fr))", gap: "30px" }}>
+          {/* INSTAGRAM SECTOR */}
+          <div style={{ background: "#fff", borderRadius: "24px", padding: "24px", border: `1px solid ${COLORS.instaPlatform}20`, borderTop: `6px solid ${COLORS.instaPlatform}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+              <h3 style={{ fontSize: "18px", fontWeight: 800, margin: 0 }}>📸 Instagram Platform Verileri</h3>
+              <span style={{ background: "linear-gradient(45deg, #f09433, #e1306c, #bc1888)", color: "#fff", padding: "4px 12px", borderRadius: "99px", fontSize: "13px", fontWeight: 700 }}>
+                {useCountUp(6415, 2000, viewInView).toLocaleString()} Takipçi
+              </span>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "20px" }}>
+              <div style={{ background: "#fafafa", padding: "12px", borderRadius: "14px", textAlign: "center" }}>
+                <DonutChart percent={55.4} label="Erkek" color={COLORS.instaPlatform} />
+              </div>
+              <div style={{ background: "#fafafa", padding: "12px", borderRadius: "14px", textAlign: "center" }}>
+                <DonutChart percent={44.6} label="Kadın" color="#db2777" />
+              </div>
+            </div>
+
+            <h4 style={{ fontSize: "13px", color: COLORS.gray600, marginBottom: "10px" }}>Yaş Grupları Dağılımı</h4>
+            <ProgressBar label="25-34 Yaş" percent={55.1} value="Erkek: %29.6 | Kadın: %25.5" animated={viewInView} color={COLORS.instaPlatform} />
+            <ProgressBar label="35-44 Yaş" percent={18.1} value="Erkek: %10.4 | Kadın: %7.7" animated={viewInView} color="#6B7280" />
+            <ProgressBar label="18-24 Yaş" percent={13.3} value="Erkek: %7.3 | Kadın: %6.0" animated={viewInView} color="#9CA3AF" />
+            <ProgressBar label="45-54 Yaş" percent={7.8} value="Erkek: %4.6 | Kadın: %3.2" animated={viewInView} color="#E5E5E5" />
+
+            <h4 style={{ fontSize: "13px", color: COLORS.gray600, marginTop: "20px", marginBottom: "10px" }}>Öne Çıkan Şehir ve Ülkeler</h4>
+            <ProgressBar label="Hillah, Irak" percent={62.3} value="%62.3" animated={viewInView} color={COLORS.instaPlatform} />
+            <ProgressBar label="Amara, Irak" percent={7.1} value="%7.1" animated={viewInView} color="#4B5563" />
+            <ProgressBar label="Bağdat, Irak" percent={5.3} value="%5.3" animated={viewInView} color="#9CA3AF" />
+            <ProgressBar label="Irak (Ülke Geneli)" percent={93.8} value="%93.8" animated={viewInView} color={COLORS.dark} />
+            <ProgressBar label="Türkiye (Ülke Geneli)" percent={2.3} value="%2.3" animated={viewInView} color={COLORS.instaPlatform} />
+          </div>
+
+          {/* FACEBOOK SECTOR */}
+          <div style={{ background: "#fff", borderRadius: "24px", padding: "24px", border: `1px solid ${COLORS.bluePlatform}20`, borderTop: `6px solid ${COLORS.bluePlatform}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+              <h3 style={{ fontSize: "18px", fontWeight: 800, margin: 0 }}>🌐 Facebook Platform Verileri</h3>
+              <span style={{ background: COLORS.bluePlatform, color: "#fff", padding: "4px 12px", borderRadius: "99px", fontSize: "13px", fontWeight: 700 }}>
+                {useCountUp(2539, 2000, viewInView).toLocaleString()} Takipçi
+              </span>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "20px" }}>
+              <div style={{ background: "#fafafa", padding: "12px", borderRadius: "14px", textAlign: "center" }}>
+                <DonutChart percent={54.9} label="Erkek" color={COLORS.bluePlatform} />
+              </div>
+              <div style={{ background: "#fafafa", padding: "12px", borderRadius: "14px", textAlign: "center" }}>
+                <DonutChart percent={45.1} label="Kadın" color="#ea580c" />
+              </div>
+            </div>
+
+            <h4 style={{ fontSize: "13px", color: COLORS.gray600, marginBottom: "10px" }}>Yaş Grupları Dağılımı</h4>
+            <ProgressBar label="25-34 Yaş" percent={47.1} value="Erkek: %23.5 | Kadın: %23.6" animated={viewInView} color={COLORS.bluePlatform} />
+            <ProgressBar label="35-44 Yaş" percent={25.6} value="Erkek: %14.6 | Kadın: %11.0" animated={viewInView} color="#6B7280" />
+            <ProgressBar label="45-54 Yaş" percent={11.0} value="Erkek: %7.7 | Kadın: %3.3" animated={viewInView} color="#9CA3AF" />
+            <ProgressBar label="18-24 Yaş" percent={10.7} value="Erkek: %5.0 | Kadın: %5.7" animated={viewInView} color="#E5E5E5" />
+
+            <h4 style={{ fontSize: "13px", color: COLORS.gray600, marginTop: "20px", marginBottom: "10px" }}>Öne Çıkan Şehir ve Ülkeler</h4>
+            <ProgressBar label="Hillah, Irak" percent={82.2} value="%82.2" animated={viewInView} color={COLORS.bluePlatform} />
+            <ProgressBar label="Bağdat, Irak" percent={3.7} value="%3.7" animated={viewInView} color="#4B5563" />
+            <ProgressBar label="Al Hindiyah, Irak" percent={1.8} value="%1.8" animated={viewInView} color="#9CA3AF" />
+            <ProgressBar label="Irak (Ülke Geneli)" percent={94.6} value="%94.6" animated={viewInView} color={COLORS.dark} />
+            <ProgressBar label="Türkiye (Ülke Geneli)" percent={0.6} value="%0.6" animated={viewInView} color={COLORS.bluePlatform} />
+          </div>
+        </section>
+
+        {/* 4. META ALGORITHM INSIGHTS */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>
+            🧠 META Algorithm Insights & Behavioral Analysis
+          </h2>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "20px" }}>
+            {/* Algorithm Analysis */}
+            <GlassCard style={{ borderTop: `4px solid ${COLORS.red}` }}>
+              <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "14px" }}>📈 Algoritma Performans Analizi</h3>
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                <div style={{ padding: "12px", borderRadius: "12px", background: "#fafafa", border: "1px solid #f0f0f0" }}>
+                  <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "4px" }}>Reels İçerik Gücü</div>
+                  <div style={{ fontSize: "12px", color: COLORS.gray600 }}>
+                    Reels videoları standart gönderilere göre <b style={{ color: COLORS.red }}> %312 daha fazla erişim </b> elde etti.
+                  </div>
+                </div>
+                <div style={{ padding: "12px", borderRadius: "12px", background: "#fafafa", border: "1px solid #f0f0f0" }}>
+                  <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "4px" }}>İlk 3 Saniye Etkisi</div>
+                  <div style={{ fontSize: "12px", color: COLORS.gray600 }}>
+                    İlk 3 saniyede güçlü görsel kullanılan videoların izlenme devam oranı yükseldi.
+                  </div>
+                </div>
+                <div style={{ padding: "12px", borderRadius: "12px", background: "#fafafa", border: "1px solid #f0f0f0" }}>
+                  <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "4px" }}>İnsan Hikayeleri</div>
+                  <div style={{ fontSize: "12px", color: COLORS.gray600 }}>
+                    Hasta deneyimi ve insani içerikler en yüksek paylaşım ve yorum oranını sağladı.
+                  </div>
+                </div>
+              </div>
+            </GlassCard>
+
+            {/* Best Engagement Times */}
+            <GlassCard style={{ borderTop: `4px solid ${COLORS.bluePlatform}` }}>
+              <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "14px" }}>⏰ En Güçlü Etkileşim Saatleri</h3>
+              <ProgressBar label="Pazartesi" percent={88} value="20:00" animated={viewInView} color={COLORS.bluePlatform} />
+              <ProgressBar label="Çarşamba" percent={95} value="21:30" animated={viewInView} color={COLORS.instaPlatform} />
+              <ProgressBar label="Cuma" percent={81} value="19:00" animated={viewInView} color={COLORS.red} />
+              <div style={{ marginTop: "18px", padding: "12px", borderRadius: "12px", background: "#fafafa", fontSize: "12px", color: COLORS.gray600, lineHeight: 1.7 }}>
+                📌 Kullanıcı kitlesi özellikle akşam saatlerinde aktiflik göstermektedir. En yüksek organik erişim 20:00 - 22:00 arasında elde edilmiştir.
+              </div>
+            </GlassCard>
+
+            {/* Retention */}
+            <GlassCard style={{ borderTop: `4px solid ${COLORS.green}` }}>
+              <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "14px" }}>🎬 Video Retention Analizi</h3>
+              <ProgressBar label="Dünya Ebe Günü" percent={84} value="%84 İzleme" animated={viewInView} color={COLORS.green} />
+              <ProgressBar label="Hemşireler Günü" percent={78} value="%78 İzleme" animated={viewInView} color={COLORS.green} />
+              <ProgressBar label="Hasta Deneyimi" percent={69} value="%69 İzleme" animated={viewInView} color={COLORS.green} />
+              <div style={{ marginTop: "18px", fontSize: "12px", color: COLORS.gray600, background: "#fafafa", padding: "12px", borderRadius: "12px" }}>
+                📊 Ortalama video tamamlama oranı platform ortalamasının üzerinde gerçekleşmiştir.
+              </div>
+            </GlassCard>
+          </div>
+        </section>
+
+        {/* 5. EN BAŞARILI İÇERİKLER */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>🏆 Öne Çıkan Kurumsal İçerikler (En Başarılı Videolar)</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
+            <ContentCard emoji="🤰" title="Dünya Ebe Günü Özel Videosu" views="152.5K" engagement="968" reach="82.1K" duration="0:45" />
+            <ContentCard emoji="🩺" title="Hemşireler Günü Kutlama Klibi" views="68.2K" engagement="740" reach="45.1K" duration="0:38" />
+            <ContentCard emoji="❤️" title="Hasta Deneyimleri ve Memnuniyet" views="54.0K" engagement="890" reach="33.8K" duration="1:12" />
+            <ContentCard emoji="🏛️" title="Sağlık Bakanlığı Resmi Heyet Ziyareti" views="41.9K" engagement="1,037" reach="21.7K" duration="1:05" />
+          </div>
+        </section>
+
+        {/* 6. WEEKLY CONTENT PUBLISHING PLAN */}
+        <section style={{ marginTop: "10px" }}>
+          <h2 style={{ fontSize: "22px", fontWeight: 900, marginBottom: "22px", color: COLORS.dark }}>
+            📅 Haftalık İçerik Yayın Planı
+          </h2>
+          {weeklyPlan.map((item, index) => (
+            <AccordionItem key={index} item={item} index={index} />
+          ))}
+        </section>
+
+        {/* EXECUTIVE SUMMARY */}
+        <GlassCard style={{ borderLeft: `5px solid ${COLORS.red}` }}>
+          <h3 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "12px" }}>📌 Executive Summary</h3>
+          <p style={{ fontSize: "14px", color: COLORS.gray600, lineHeight: 1.9 }}>
+            Bu rapor döneminde dijital erişim oranı güçlü şekilde yükselmiş, Meta algoritmalarında özellikle Reels içerikleri yüksek performans göstermiştir. Sağlık ve insani hikaye temelli videolar en yüksek organik erişim ve kullanıcı etkileşimi elde eden içerik kategorileri olmuştur.
+          </p>
+        </GlassCard>
+
+        {/* TRAFFIC SOURCES */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>📡 Traffic Sources Analytics</h2>
+          <GlassCard style={{ borderTop: `4px solid ${COLORS.instaPlatform}` }}>
+            <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "14px" }}>📡 Trafik Kaynak Analizi</h3>
+            <ProgressBar label="Reels Feed" percent={74} value="%74" animated={viewInView} color={COLORS.instaPlatform} />
+            <ProgressBar label="Explore" percent={18} value="%18" animated={viewInView} color={COLORS.bluePlatform} />
+            <ProgressBar label="Profil Ziyaretleri" percent={8} value="%8" animated={viewInView} color={COLORS.red} />
+          </GlassCard>
+        </section>
+
+        {/* BRAND TRUST */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>🏥 Brand Trust & Authority</h2>
+          <GlassCard style={{ borderTop: `4px solid ${COLORS.green}` }}>
+            <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center", flexWrap: "wrap", gap: "20px" }}>
+              <DonutChart percent={91} label="Toplum Güveni" color={COLORS.green} />
+              <DonutChart percent={88} label="Marka Bilinirliği" color={COLORS.red} />
+              <DonutChart percent={94} label="Hasta Etkileşimi" color={COLORS.bluePlatform} />
+            </div>
+          </GlassCard>
+        </section>
+
+        {/* AI RECOMMENDATIONS */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>Recommendations</h2>
+          <GlassCard style={{ borderTop: `4px solid ${COLORS.dark}` }}>
+            <ul style={{ paddingLeft: "18px", color: COLORS.gray600, lineHeight: 2, fontSize: "13px" }}>
+              <li>Akşam saatlerinde Reels paylaşımı artırılmalıdır.</li>
+              <li>30-45 saniyelik videolar daha yüksek retention sağlamaktadır.</li>
+              <li>Doktor konuşmalı videolar önerilmektedir.</li>
+              <li>İnsani hikaye temelli içerikler daha yüksek paylaşım almaktadır.</li>
+            </ul>
+          </GlassCard>
+        </section>
+
+        {/* VIRAL SCORE */}
+        <section>
+          <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>🔥 Viral Performance Score</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px" }}>
+            <StatCard icon="🚀" label="Viral Score" value="92" suffix="/100" growth="%38" start={viewInView} platform="Meta Intelligence" />
+            <StatCard icon="📈" label="Organic Growth" value="243" suffix="%" growth="%67" start={viewInView} platform="Audience Expansion" />
+            <StatCard icon="⚡" label="Engagement Power" value="88" suffix="/100" growth="%42" start={viewInView} platform="Interaction Quality" />
+          </div>
+        </section>
+
+     <footer
+  style={{
+    marginTop: "60px",
+    borderTop: `1px solid ${COLORS.gray200}`,
+    paddingTop: "24px",
+    textAlign: "center",
+    color: COLORS.gray600,
+    fontSize: "13px"
+  }}
+>
+  <p style={{ fontWeight: 700, color: COLORS.redDark }}>
+    Issued by: Media & Communications Department – Şam Health Babylon
+  </p>
+
+  <p>
+    All Rights Reserved © Fatima Riyadh Abdul-Sahib bluray media{" "}
+    <a
+      href="https://bluray-media.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{
+        color: COLORS.red,
+        fontWeight: "700",
+        textDecoration: "none",
+        marginLeft: "6px"
+      }}
+    >
+      | Bluray Media for Companies & Advertising
+    </a>
+  </p>
+
+  <p>Medisam Healthcare - Imam Sadık Hospital</p>
+  <p>Phone: +964 783 541 6540</p>
+<p>
+  Instagram:{" "}
+  <a
+    href="https://www.instagram.com/samhealthimamsadikbabil"
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{
+      color: COLORS.red,
+      fontWeight: "700",
+      textDecoration: "none"
+    }}
+  >
+    @samhealthimamsadikbabil
+  </a>
+</p></footer>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+
+</script>
 </body>
 </html>
